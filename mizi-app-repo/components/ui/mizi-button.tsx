@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRef } from 'react';
 import {
   Animated,
@@ -10,26 +10,51 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { authColors } from '@/constants/auth';
-import { AppFonts } from '@/constants/theme';
+import { AppFonts, palette } from '@/constants/theme';
 
-type AuthButtonProps = Omit<PressableProps, 'style'> & {
+type MiziButtonVariant = 'primary' | 'dark' | 'ghost' | 'kakao';
+type MaterialIconName = keyof typeof MaterialIcons.glyphMap;
+
+type MiziButtonProps = Omit<PressableProps, 'style'> & {
   label: string;
-  variant?: 'primary' | 'kakao';
+  variant?: MiziButtonVariant;
+  leftIcon?: MaterialIconName;
+  rightIcon?: MaterialIconName;
   style?: StyleProp<ViewStyle>;
 };
 
-export function AuthButton({
-  label,
-  variant = 'primary',
-  style,
+const variantColors: Record<MiziButtonVariant, { background: string; color: string }> = {
+  primary: {
+    background: palette.green,
+    color: palette.card,
+  },
+  dark: {
+    background: 'rgba(255, 255, 255, 0.12)',
+    color: palette.card,
+  },
+  ghost: {
+    background: palette.card,
+    color: palette.green,
+  },
+  kakao: {
+    background: '#FEE500',
+    color: palette.text,
+  },
+};
+
+export function MiziButton({
   disabled,
+  label,
+  leftIcon,
   onPressIn,
   onPressOut,
+  rightIcon,
+  style,
+  variant = 'primary',
   ...pressableProps
-}: AuthButtonProps) {
-  const isKakao = variant === 'kakao';
+}: MiziButtonProps) {
   const scale = useRef(new Animated.Value(1)).current;
+  const colors = variantColors[variant];
 
   const animateScale = (toValue: number) => {
     Animated.spring(scale, {
@@ -60,16 +85,15 @@ export function AuthButton({
         <Animated.View
           style={[
             styles.button,
-            isKakao ? styles.kakaoButton : styles.primaryButton,
+            { backgroundColor: colors.background },
             pressed && styles.pressed,
             disabled && styles.disabled,
             { transform: [{ scale }] },
           ]}
         >
-          {isKakao ? <Ionicons name="chatbubble" size={22} color={authColors.text} /> : null}
-          <Text style={[styles.label, isKakao ? styles.kakaoLabel : styles.primaryLabel]}>
-            {label}
-          </Text>
+          {leftIcon ? <MaterialIcons color={colors.color} name={leftIcon} size={22} /> : null}
+          <Text style={[styles.label, { color: colors.color }]}>{label}</Text>
+          {rightIcon ? <MaterialIcons color={colors.color} name={rightIcon} size={22} /> : null}
         </Animated.View>
       )}
     </Pressable>
@@ -77,9 +101,6 @@ export function AuthButton({
 }
 
 const styles = StyleSheet.create({
-  pressable: {
-    width: '100%',
-  },
   button: {
     alignItems: 'center',
     borderRadius: 16,
@@ -89,15 +110,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%',
   },
-  primaryButton: {
-    backgroundColor: authColors.primary,
-  },
-  kakaoButton: {
-    backgroundColor: authColors.kakao,
-  },
-  pressed: {
-    opacity: 0.9,
-  },
   disabled: {
     opacity: 0.48,
   },
@@ -105,11 +117,12 @@ const styles = StyleSheet.create({
     fontFamily: AppFonts.bold,
     fontSize: 15,
     includeFontPadding: false,
+    letterSpacing: 0,
   },
-  primaryLabel: {
-    color: authColors.white,
+  pressable: {
+    width: '100%',
   },
-  kakaoLabel: {
-    color: authColors.text,
+  pressed: {
+    opacity: 0.9,
   },
 });
